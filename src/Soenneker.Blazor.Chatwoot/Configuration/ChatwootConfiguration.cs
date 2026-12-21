@@ -1,3 +1,4 @@
+using System;
 using System.Text.Json.Serialization;
 
 namespace Soenneker.Blazor.Chatwoot.Configuration;
@@ -7,6 +8,9 @@ namespace Soenneker.Blazor.Chatwoot.Configuration;
 /// </summary>
 public sealed class ChatwootConfiguration
 {
+    private const string _defaultBaseUrl = "https://app.chatwoot.com";
+    private const string _sdkPath = "/packs/js/sdk.js";
+
     /// <summary>
     /// Defers starting the widget until its launcher or Open is used, avoiding SDK
     /// audio initialization on unrelated page interactions. Defaults to true.
@@ -27,7 +31,7 @@ public sealed class ChatwootConfiguration
     /// Defaults to "https://app.chatwoot.com".
     /// </summary>
     [JsonPropertyName("baseUrl")]
-    public string BaseUrl { get; set; } = "https://app.chatwoot.com";
+    public string BaseUrl { get; set; } = _defaultBaseUrl;
 
     /// <summary>
     /// The locale (language) for the widget. 
@@ -40,7 +44,9 @@ public sealed class ChatwootConfiguration
     /// Gets the full SDK URL derived from the base URL.
     /// </summary>
     [JsonPropertyName("sdkUrl")]
-    public string SdkUrl => $"{BaseUrl.TrimEnd('/')}/packs/js/sdk.js";
+    public string SdkUrl => BaseUrl == _defaultBaseUrl
+        ? _defaultBaseUrl + _sdkPath
+        : string.Concat(BaseUrl.AsSpan().TrimEnd('/'), _sdkPath);
 
     /// <summary>
     /// Determines whether the message bubble is hidden.
